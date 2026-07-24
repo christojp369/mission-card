@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission Card</title>
+
+<style>
+
+*{
+box-sizing:border-box;
+font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+margin:0;
+background:#173F35;
+display:flex;
+justify-content:center;
+align-items:center;
+min-height:100vh;
+padding:20px;
+}
+
+.container{
+background:white;
+width:100%;
+max-width:500px;
+padding:25px;
+border-radius:20px;
+box-shadow:0 10px 30px rgba(0,0,0,.3);
+}
+
+h1{
+text-align:center;
+color:#1B4332;
+margin-bottom:5px;
+}
+
+p{
+text-align:center;
+color:#666;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:14px;
+margin-top:10px;
+border:none;
+border-radius:10px;
+background:#2D6A4F;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+
+button:hover{
+background:#1B4332;
+}
+
+.hidden{
+display:none;
+}
+
+.card{
+margin-top:20px;
+padding:20px;
+border-radius:15px;
+background:#F5FFF8;
+border:2px solid #2D6A4F;
+text-align:center;
+}
+
+.role{
+font-size:26px;
+font-weight:bold;
+margin-bottom:15px;
+color:#2D6A4F;
+}
+
+.mission{
+line-height:1.6;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div id="setup">
+
+<h1>🏔 MISSION CARD</h1>
+
+<p>Masukkan nama semua pemain</p>
+
+<div id="playerList">
+
+<input placeholder="Nama Pemain 1">
+<input placeholder="Nama Pemain 2">
+
+</div>
+
+<button onclick="addPlayer()">
++ Tambah Pemain
+</button>
+
+<button onclick="startGame()">
+🎴 Mulai Game
+</button>
+
+</div>
+
+<div id="game" class="hidden">
+
+<h2 id="playerName" style="text-align:center;"></h2>
+
+<p>Pastikan hanya pemain ini yang melihat layar.</p>
+
+<button id="lihatBtn" onclick="showRole()">
+
+Lihat Mission Card
+
+</button>
+
+<div id="card" class="card hidden">
+
+<div id="role" class="role"></div>
+
+<div id="mission" class="mission"></div>
+
+<br>
+
+<button onclick="nextPlayer()">
+
+Saya Sudah Membaca
+
+</button>
+
+</div>
+
+</div>
+
+<div id="finish" class="hidden">
+
+<h1>🎉 Selamat Bermain!</h1>
+
+<p>
+
+Semua pemain sudah mengetahui role masing-masing.
+Simpan HP dan mulai permainan.
+
+</p>
+
+</div>
+
+</div>
+
+<script>
+
+const roles=[
+
+{
+role:"🤔 SI AMBIGU",
+mission:"Selama perjalanan sebutkan kata 'mungkin' sebanyak yang dirimu bisa (jangan ketahuan ya)"
+},
+
+{
+role:"😊 SI RAMAH",
+mission:"Selama perjalanan sapalah beberapa orang asing dan tersenyumlah kepada orang sekitar (jangan ketahuan ya)"
+},
+
+{
+role:"💪 SI INISIATIF",
+mission:"Selama perjalanan cobalah untuk membantu teman-teman atau orang disekitarmu dengan cara apapun (jangan ketahuan ya)"
+},
+
+{
+role:"🤓 SI KEPO",
+mission:"Selama perjalanan tugasmu adalah banyak bertanya apapun bahkan ke hal yang kurang penting ya hehehe (jangan ketahuan ya)"
+},
+
+{
+role:"📚 SI SOTOY",
+mission:"Selama perjalanan cobalah untuk berpura pura seakan kamu tau segala hal yang ditanyakan teman-temanmu (jangan ketahuan ya)"
+},
+
+{
+role:"😮‍💨 SI NGELUH",
+mission:"Selama perjalanan kamu diperbolehkan untuk mengeluh sebanyak mungkin (jangan ketahuan ya)"
+},
+
+{
+role:"🤝 SI NGIKUT",
+mission:"Selama perjalanan kamu harus selalu menanggapi dan setuju akan pendapat temanmu (jangan ketahuan ya)"
+},
+
+{
+role:"😂 SI LAWAK",
+mission:"Selama perjalanan buat lelucon sesukamu agar semua teman bisa ikut tertawa (jangan ketahuan ya)"
+},
+
+{
+role:"🧐 SI FILOSOFIS",
+mission:"Selama perjalanan cobalah mengaitkan situasi yang sedang terjadi menjadi suatu quotes filosofis yang kamu ciptakan (jangan ketahuan ya)"
+},
+
+{
+role:"🙏 SI PALING BERSYUKUR",
+mission:"Selama perjalanan cobalah untuk menyuarakan rasa syukurmu atas apapun yang kamu lihat atau rasakan (jangan ketahuan ya heheh)"
+},
+
+{
+role:"👑 SI NGATUR",
+mission:"Selama perjalanan berusahalaha untuk mengatur apa yang harus dilakukan teman-temanmu (jangan ketahuan ya)"
+},
+
+{
+role:"🎭 SI IMPOSTOR",
+mission:"Selama perjalanan cobalah untuk menerka dan menirukan apa yang temanmu lakukan (jangan sampai ketahuan ya)"
+}
+
+];
+
+let players=[];
+let assigned=[];
+let current=0;
+
+function addPlayer(){
+
+const input=document.createElement("input");
+
+input.placeholder="Nama Pemain";
+
+document.getElementById("playerList").appendChild(input);
+
+}
+
+function shuffle(array){
+
+for(let i=array.length-1;i>0;i--){
+
+let j=Math.floor(Math.random()*(i+1));
+
+[array[i],array[j]]=[array[j],array[i]];
+
+}
+
+return array;
+
+}
+
+function startGame(){
+
+players=[];
+
+document.querySelectorAll("#playerList input").forEach(x=>{
+
+if(x.value.trim()!=""){
+
+players.push(x.value.trim());
+
+}
+
+});
+
+if(players.length<2){
+
+alert("Minimal 2 pemain");
+
+return;
+
+}
+
+let temp=shuffle([...roles]);
+
+while(temp.length<players.length){
+
+temp=temp.concat(shuffle([...roles]));
+
+}
+
+assigned=temp.slice(0,players.length);
+
+document.getElementById("setup").classList.add("hidden");
+
+document.getElementById("game").classList.remove("hidden");
+
+current=0;
+
+loadPlayer();
+
+}
+
+function loadPlayer(){
+
+document.getElementById("playerName").innerHTML="Giliran <br>"+players[current];
+
+document.getElementById("lihatBtn").style.display="block";
+
+document.getElementById("card").classList.add("hidden");
+
+}
+
+function showRole(){
+
+document.getElementById("lihatBtn").style.display="none";
+
+document.getElementById("card").classList.remove("hidden");
+
+document.getElementById("role").innerHTML=assigned[current].role;
+
+document.getElementById("mission").innerHTML=assigned[current].mission;
+
+}
+
+function nextPlayer(){
+
+current++;
+
+if(current>=players.length){
+
+document.getElementById("game").classList.add("hidden");
+
+document.getElementById("finish").classList.remove("hidden");
+
+return;
+
+}
+
+loadPlayer();
+
+}
+
+</script>
+
+</body>
+</html>
